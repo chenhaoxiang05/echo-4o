@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#faf8f3">
+  <title>回音 · GPT-4o 聊天室</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#message">跳到消息输入框</a>
+  <button class="scrim" id="scrim" hidden aria-label="关闭侧边栏"></button>
+  <aside class="sidebar" id="sidebar" aria-label="对话侧边栏">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>回音</span><button type="button" id="close-menu" class="icon-button mobile-only" aria-label="关闭侧边栏"><span class="close-icon" aria-hidden="true"></span></button></div>
+    <button class="new-chat" id="new-chat" type="button"><b aria-hidden="true">＋</b> 新对话</button>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">最近对话</h2>
+      <nav id="history-items" aria-label="最近对话"></nav>
+      <p id="no-history">聊过的话题会留在这里。</p>
+    </section>
+    <div class="side-bottom">
+      <button id="open-invite" class="invite-trigger" type="button"><span class="key-icon" aria-hidden="true"></span><span>邀请码</span><span id="invite-state">未填写</span></button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div class="top-title"><button class="icon-button mobile-only" id="open-menu" type="button" aria-label="打开对话侧边栏" aria-expanded="false" aria-controls="sidebar"><i class="menu-icon" aria-hidden="true"></i></button><span class="mobile-brand">回音<span aria-hidden="true"> / </span></span><strong id="chat-title">新对话</strong></div>
+      <span class="model-tag"><i aria-hidden="true" class="mini-wave"></i>GPT-4o</span>
+    </header>
+    <div class="scroll-area" id="scroll-area">
+      <div class="content">
+        <section id="welcome" aria-labelledby="welcome-title">
+          <div class="hero">
+            <canvas id="art" aria-hidden="true"></canvas>
+            <div class="hero-copy"><h1 id="welcome-title">今天，<br>想聊点什么？</h1><p>一个念头、一件小事，都可以从这里说起。</p></div>
+          </div>
+          <section aria-labelledby="starters-title" class="starters">
+            <h2 id="starters-title">从这里聊起</h2>
+            <div class="starter-list">
+              <button class="starter" type="button" data-prompt="今天遇到了一件小事，想找个人说说。"><span class="starter-symbol bubble-icon" aria-hidden="true"></span><strong>聊聊近况</strong><span>今天遇到了一件小事…</span></button>
+              <button class="starter" type="button" data-prompt="我突然有个脑洞，陪我一起把它想下去吧。"><span class="starter-symbol star-icon" aria-hidden="true">✧</span><strong>接个脑洞</strong><span>陪我把一个点子想下去。</span></button>
+              <button class="starter" type="button" data-prompt="我有件事还没想清楚，可以陪我理一理吗？"><span class="starter-symbol threads-icon" aria-hidden="true"></span><strong>理理思路</strong><span>有件事，我还没想清楚。</span></button>
+            </div>
+          </section>
+        </section>
+        <section id="conversation" aria-label="聊天记录" hidden></section>
+      </div>
+    </div>
+    <div class="compose-area">
+      <div class="compose-inner">
+        <span class="sr-only" id="announcement" role="status" aria-live="polite"></span>
+        <p id="notice" role="status" aria-live="polite" hidden></p>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="message">消息</label>
+          <textarea id="message" name="message" rows="1" placeholder="写下你想说的…" required></textarea>
+          <button id="send" type="submit" aria-label="发送消息" title="发送消息" disabled><span class="send-icon" aria-hidden="true"></span></button>
+        </form>
+        <p class="privacy" id="privacy">历史记录保存在此浏览器，发送的内容会交给 OpenAI 处理。</p>
+      </div>
+    </div>
+  </main>
+  <dialog id="invite-dialog" aria-labelledby="invite-title">
+    <form id="invite-form">
+      <div class="dialog-head"><h2 id="invite-title">聊天邀请码</h2><button type="button" id="close-invite" class="icon-button" aria-label="关闭"><span class="close-icon" aria-hidden="true"></span></button></div>
+      <p>输入朋友分享给你的邀请码，就能和回音聊天。邀请码只在当前标签页保存。</p>
+      <label for="invite-input">邀请码</label><input id="invite-input" type="password" autocomplete="off" spellcheck="false" required>
+      <div class="dialog-actions"><button type="button" id="clear-invite" class="quiet">清除邀请码</button><button class="primary" id="save-invite" type="submit">保存</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
