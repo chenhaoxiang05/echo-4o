@@ -22,12 +22,17 @@ function request(options = {}) {
   return new Request("https://chat.local" + (options.path || "/chat"), { method, headers, body });
 }
 
-test("passes just the supplied dialogue to the exact snapshot with default sampling", async () => {
+test("the default chat sends Maria's persona and the caller's dialogue to the exact snapshot", async () => {
   const response = await handleRequest(request(), env, async (url, init) => {
     assert.equal(url, "https://api.openai.com/v1/chat/completions");
     assert.equal(init.redirect, "manual");
     assert.equal(init.headers.Authorization, "Bearer " + env.OPENAI_API_KEY);
-    assert.deepEqual(JSON.parse(init.body), { model, messages, max_completion_tokens: 4096, store: false });
+    const body = JSON.parse(init.body);
+    const [persona, ...history] = body.messages;
+    assert.equal(persona.role, "system");
+    assert.match(persona.content, /Maria/);
+    assert.deepEqual(history, messages);
+    assert.deepEqual(body, { model, messages: [persona, ...messages], max_completion_tokens: 4096, store: false });
     return Response.json({ model, choices: [{ message: { content: "那最后是怎么停下来的？" } }] });
   });
   assert.equal(response.status, 200);

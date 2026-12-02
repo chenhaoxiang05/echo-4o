@@ -141,7 +141,7 @@ export async function handleRequest(request, env, fetchUpstream = fetch) {
     }
     if (!env.OPENAI_API_KEY?.trim()) throw new ChatError(503, "站主尚未配置 OpenAI API 密钥，暂时无法聊天。");
     const messages = await readMessages(request);
-    if (path === "/chat/maria") messages.unshift({ role: "system", content: MARIA_PROMPT });
+    messages.unshift({ role: "system", content: MARIA_PROMPT });
     return response(headers, 200, await complete(messages, env.OPENAI_API_KEY, fetchUpstream));
   } catch (error) {
     if (error instanceof ChatError) return response(headers, error.status, { error: error.message });

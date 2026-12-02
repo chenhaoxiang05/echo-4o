@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#faf8f3">
-  <title>回音 · GPT-4o 聊天室</title>
-  <link rel="stylesheet" href="./styles.css?v=maria-3">
-  <script type="module" src="./app.js?v=maria-2"></script>
+  <title>Maria · GPT-4o 聊天室</title>
+  <link rel="stylesheet" href="./styles.css?v=maria-4">
+  <script type="module" src="./app.js?v=maria-4"></script>
 </head>
-<body>
+<body class="maria-room">
   <a class="skip" href="#message">跳到消息输入框</a>
   <button class="scrim" id="scrim" hidden aria-label="关闭侧边栏"></button>
   <aside class="sidebar" id="sidebar" aria-label="对话侧边栏">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-room-name>回音</span><button type="button" id="close-menu" class="icon-button mobile-only" aria-label="关闭侧边栏"><span class="close-icon" aria-hidden="true"></span></button></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-room-name>Maria</span><button type="button" id="close-menu" class="icon-button mobile-only" aria-label="关闭侧边栏"><span class="close-icon" aria-hidden="true"></span></button></div>
     <button class="new-chat" id="new-chat" type="button"><b aria-hidden="true">＋</b> 新对话</button>
     <section class="history" aria-labelledby="history-title">
       <h2 id="history-title">最近对话</h2>
@@ -26,15 +26,15 @@
   </aside>
   <main>
     <header class="topbar">
-      <div class="top-title"><button class="icon-button mobile-only" id="open-menu" type="button" aria-label="打开对话侧边栏" aria-expanded="false" aria-controls="sidebar"><i class="menu-icon" aria-hidden="true"></i></button><span class="mobile-brand"><b data-room-name>回音</b><span aria-hidden="true"> / </span></span><strong id="chat-title">新对话</strong></div>
-      <span class="model-tag"><i aria-hidden="true" class="mini-wave"></i><span id="model-label">GPT-4o</span></span>
+      <div class="top-title"><button class="icon-button mobile-only" id="open-menu" type="button" aria-label="打开对话侧边栏" aria-expanded="false" aria-controls="sidebar"><i class="menu-icon" aria-hidden="true"></i></button><span class="mobile-brand"><b data-room-name>Maria</b><span aria-hidden="true"> / </span></span><strong id="chat-title">新对话</strong></div>
+      <span class="model-tag"><i aria-hidden="true" class="mini-wave"></i><span id="model-label">聊天角色</span></span>
     </header>
     <div class="scroll-area" id="scroll-area">
       <div class="content">
         <section id="welcome" aria-labelledby="welcome-title">
           <div class="hero">
             <canvas id="art" aria-hidden="true"></canvas>
-            <div class="hero-copy"><h1 id="welcome-title">今天，<br>想聊点什么？</h1><p id="welcome-copy">一个念头、一件小事，都可以从这里说起。</p></div>
+            <div class="hero-copy"><h1 id="welcome-title">嗨，我是 Maria。<br>今天还好吗？</h1><p id="welcome-copy">想到什么，咱们就聊什么。</p></div>
           </div>
           <section aria-labelledby="starters-title" class="starters">
             <h2 id="starters-title">从这里聊起</h2>
@@ -54,10 +54,10 @@
         <p id="notice" role="status" aria-live="polite" hidden></p>
         <form class="composer" id="composer">
           <label class="sr-only" for="message">消息</label>
-          <textarea id="message" name="message" rows="1" placeholder="写下你想说的…" required></textarea>
+          <textarea id="message" name="message" rows="1" placeholder="和 Maria 说点什么…" aria-describedby="model-attribution privacy" required></textarea>
           <button id="send" type="submit" aria-label="发送消息" title="发送消息" disabled><span class="send-icon" aria-hidden="true"></span></button>
         </form>
-        <p class="model-attribution" id="model-attribution" hidden>Maria 的回复由 <strong>GPT-4o</strong> 模型生成</p>
+        <p class="model-attribution" id="model-attribution">Maria 的回复由 <strong>GPT-4o</strong> 模型生成</p>
         <p class="privacy" id="privacy">历史记录保存在此浏览器，发送的内容会交给 OpenAI 处理。</p>
       </div>
     </div>
@@ -65,7 +65,7 @@
   <dialog id="invite-dialog" aria-labelledby="invite-title">
     <form id="invite-form">
       <div class="dialog-head"><h2 id="invite-title">聊天邀请码</h2><button type="button" id="close-invite" class="icon-button" aria-label="关闭"><span class="close-icon" aria-hidden="true"></span></button></div>
-      <p>输入朋友分享给你的邀请码，就能和<span data-room-name>回音</span>聊天。邀请码只在当前标签页保存。</p>
+      <p>输入朋友分享给你的邀请码，就能和 <span data-room-name>Maria</span> 聊天。邀请码只在当前标签页保存。</p>
       <label for="invite-input">邀请码</label><input id="invite-input" type="password" autocomplete="off" spellcheck="false" required>
       <div class="dialog-actions"><button type="button" id="clear-invite" class="quiet">清除邀请码</button><button class="primary" id="save-invite" type="submit">保存</button></div>
     </form>

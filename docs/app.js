@@ -7,11 +7,11 @@ const elements = {
   title: $('chat-title'), history: $('history-items'), empty: $('no-history'),
   dialog: $('invite-dialog'), invite: $('invite-input'), sidebar: $('sidebar')
 };
-const isMaria = new URLSearchParams(location.search).get('room') === 'maria';
-const roomName = isMaria ? 'Maria' : '回音';
-const chatPath = isMaria ? '/chat/maria' : '/chat';
+const roomName = 'Maria';
+// Existing links retain their previous storage keys and active conversation.
+const usesTrialHistory = new URLSearchParams(location.search).get('room') === 'maria';
 const siteNamespace = 'huiyin.' + location.pathname.replace(/index\.html$/, '') + '.';
-const namespace = isMaria ? siteNamespace + 'maria.' : siteNamespace;
+const namespace = usesTrialHistory ? siteNamespace + 'maria.' : siteNamespace;
 const prefix = namespace + 'chat.';
 const inviteKey = siteNamespace + 'invite';
 const activeKey = namespace + 'active';
@@ -85,10 +85,10 @@ function renderHistory() {
     elements.history.append(button);
   }
 }
-function addTurn(role, content, pending = false) {
+function addTurn(role, content, pending = false, speaker = roomName) {
   const row = document.createElement('article');
   row.className = 'turn ' + role + (pending ? ' pending' : '');
-  row.setAttribute('aria-label', role === 'user' ? '你' : roomName);
+  row.setAttribute('aria-label', role === 'user' ? '你' : speaker);
   if (role === 'assistant') {
     const avatar = document.createElement('span');
     avatar.className = 'avatar';
@@ -102,7 +102,7 @@ function addTurn(role, content, pending = false) {
   box.className = 'message-box';
   if (role === 'assistant') {
     const label = document.createElement('strong');
-    label.textContent = roomName;
+    label.textContent = speaker;
     box.append(label);
   }
   const body = document.createElement('p');
@@ -121,7 +121,10 @@ function renderChat() {
   elements.title.textContent = chatTitle(chat);
   document.title = elements.title.textContent + ' · ' + roomName;
   if (chat) {
-    for (const message of chat.messages) addTurn(message.role, message.content);
+    for (const message of chat.messages) {
+      const speaker = message.speaker === roomName || usesTrialHistory ? roomName : '回音';
+      addTurn(message.role, message.content, false, speaker);
+    }
     scrollToLatest();
   } else { elements.scroll.scrollTop = 0; }
   renderHistory();
@@ -167,7 +170,7 @@ function buildContext(history, current) {
     if (question.role !== 'user' || answer.role !== 'assistant') break;
     const nextLength = length + segmentLength(question.content) + segmentLength(answer.content);
     if (nextLength > 16000) break;
-    context.unshift(question, answer);
+    context.unshift({role: 'user', content: question.content}, {role: 'assistant', content: answer.content});
     length = nextLength;
   }
   return context;
@@ -198,7 +201,7 @@ async function send() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 125000);
   try {
-    const response = await fetch(API_URL.replace(/\/$/, '') + chatPath, {
+    const response = await fetch(API_URL.replace(/\/$/, '') + '/chat', {
       method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + invite},
       body: JSON.stringify({messages}), signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
     });
@@ -212,7 +215,7 @@ async function send() {
     }
     if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : '服务暂时未能回复，请稍后重新发送。');
     if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('本次没有收到完整回复，可以重新发送。');
-    const chat = {id: active, updated: Date.now(), messages: [...history, {role: 'user', content: message}, {role: 'assistant', content: data.reply}]};
+    const chat = {id: active, updated: Date.now(), messages: [...history, {role: 'user', content: message}, {role: 'assistant', content: data.reply, speaker: roomName}]};
     chats.set(chat.id, chat);
     try { localStorage.setItem(prefix + chat.id, JSON.stringify(chat)); }
     catch { storageWarning = '浏览器没有保存这段聊天。关闭页面前可复制需要保留的内容。'; }
@@ -301,7 +304,8 @@ $('invite-form').addEventListener('submit', event => {
   if (sendAfterInvite) { sendAfterInvite = false; send(); } else notice('邀请码已保存。');
 });
 window.addEventListener('resize', resizeInput);
-if (isMaria) {
+// Upgrade previously cached markup when it loads this script.
+if (!document.body.classList.contains('maria-room')) {
   for (const label of document.querySelectorAll('[data-room-name]')) label.textContent = roomName;
   const attribution = $('model-attribution');
   $('model-label').textContent = attribution ? '聊天角色' : 'GPT-4o 聊天角色';
@@ -309,18 +313,18 @@ if (isMaria) {
     attribution.hidden = false;
     elements.input.setAttribute('aria-describedby', 'model-attribution privacy');
     document.body.classList.add('maria-room');
-    const viewport = window.visualViewport;
-    if (viewport) {
-      const fitViewport = () => {
-        if (viewport.scale === 1) document.body.style.setProperty('--room-height', viewport.height + 'px');
-      };
-      fitViewport();
-      viewport.addEventListener('resize', fitViewport);
-    }
   }
   $('welcome-title').replaceChildren('嗨，我是 Maria。', document.createElement('br'), '今天还好吗？');
   $('welcome-copy').textContent = '想到什么，咱们就聊什么。';
   elements.input.placeholder = '和 Maria 说点什么…';
+}
+const viewport = window.visualViewport;
+if (viewport) {
+  const fitViewport = () => {
+    if (viewport.scale === 1) document.body.style.setProperty('--room-height', viewport.height + 'px');
+  };
+  fitViewport();
+  viewport.addEventListener('resize', fitViewport);
 }
 readSessions();
 invite = readTemp(inviteKey); updateInviteState();
