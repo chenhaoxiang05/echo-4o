@@ -25,6 +25,7 @@ function request(options = {}) {
 test("passes just the supplied dialogue to the exact snapshot with default sampling", async () => {
   const response = await handleRequest(request(), env, async (url, init) => {
     assert.equal(url, "https://api.openai.com/v1/chat/completions");
+    assert.equal(init.redirect, "manual");
     assert.equal(init.headers.Authorization, "Bearer " + env.OPENAI_API_KEY);
     assert.deepEqual(JSON.parse(init.body), { model, messages, max_completion_tokens: 4096, store: false });
     return Response.json({ model, choices: [{ message: { content: "那最后是怎么停下来的？" } }] });
@@ -79,6 +80,7 @@ test("validates payload limits and chat roles before any upstream call", async (
 test("reports upstream access, quota and model mismatches with safe messages", async () => {
   const cases = [
     { status: 429, reply: { error: { code: "insufficient_quota", message: "private text" } }, expected: 503 },
+    { status: 307, reply: {}, expected: 502 },
     { status: 429, reply: { error: { code: "rate_limit_exceeded" } }, expected: 429 },
     { status: 403, reply: {}, expected: 503 },
     { status: 500, reply: {}, expected: 502 },

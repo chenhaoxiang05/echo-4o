@@ -88,7 +88,7 @@ async function complete(messages, key, fetchUpstream) {
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({ model: MODEL, messages, max_completion_tokens: 4096, store: false }),
       signal: AbortSignal.timeout(110000),
-      redirect: "error",
+      redirect: "manual",
     });
     result = await upstream.json().catch(() => null);
   } catch {
