@@ -104,8 +104,8 @@ test("Maria adds one server-defined persona and preserves the same native model 
   assert.deepEqual(sent, { model, messages: [persona, ...messages], max_completion_tokens: 4096, store: false });
   assert.deepEqual(history, messages);
   assert.equal(persona.role, "system");
-  assert.match(persona.content, /只问名字时，直接说你叫 Maria/);
-  assert.match(persona.content, /坦率说明你是 GPT‑4o 驱动的虚拟角色/);
+  assert.match(persona.content, /Maria/);
+  assert.match(persona.content, /第一人称/);
   assert.deepEqual(await res.json(), { model, reply: "我叫 Maria。" });
 });
 

@@ -85,6 +85,14 @@ textarea::placeholder { color: #80796f; }
 #send:disabled { background: #e3ded3; color: #81796c; }
 .send-icon { width: 15px; height: 15px; display: inline-block; background: currentColor; clip-path: polygon(1% 43%, 99% 0, 67% 99%, 48% 63%, 77% 25%, 40% 56%); }
 .privacy { font-size: .76rem; text-align: center; color: #786f64; margin: 7px 0 0; }
+.model-attribution {
+  margin: 9px 0 0; padding: 5px 8px;
+  border-radius: 9px; background: #f2e9db; color: #4f382d;
+  text-align: center; text-wrap: balance; font-size: clamp(1.08rem, 2vw, 1.35rem); font-weight: 580; line-height: 1.5;
+}
+.model-attribution strong { color: #853924; font-size: 1.12em; font-weight: 780; white-space: nowrap; }
+.maria-room { height: var(--room-height, 100dvh); }
+.maria-room textarea { max-height: min(160px, calc(var(--room-height, 100dvh) * .25)); }
 #notice { font-size: .9rem; color: #8a3729; margin: 0 0 7px; }
 dialog { width: min(90vw, 420px); padding: 26px; border-radius: 18px; border: 1px solid #cabdb0; background: var(--paper); color: var(--ink); box-shadow: 0 24px 80px #34271730; }
 dialog::backdrop { background: #30281f60; }
@@ -114,5 +122,5 @@ dialog label { display: block; margin: 18px 0 4px; font-size: .9rem; font-weight
   .compose-area { padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }.composer { border-radius: 13px; padding: 8px; }.privacy { font-size: .70rem; margin-top: 4px; }
   #conversation { padding-top: 12px; }.turn { gap: 8px; }.model-tag { font-size: .72rem; }#send { width: 38px; height: 38px; }
 }
-@media (max-width: 345px) { .starter > span:last-child { display: none; } }
+@media (max-width: 345px) { .starter > span:last-child { display: none; }.model-attribution { padding-inline: 3px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

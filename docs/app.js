@@ -303,7 +303,21 @@ $('invite-form').addEventListener('submit', event => {
 window.addEventListener('resize', resizeInput);
 if (isMaria) {
   for (const label of document.querySelectorAll('[data-room-name]')) label.textContent = roomName;
-  $('model-label').textContent = 'GPT-4o 聊天角色';
+  const attribution = $('model-attribution');
+  $('model-label').textContent = attribution ? '聊天角色' : 'GPT-4o 聊天角色';
+  if (attribution) {
+    attribution.hidden = false;
+    elements.input.setAttribute('aria-describedby', 'model-attribution privacy');
+    document.body.classList.add('maria-room');
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const fitViewport = () => {
+        if (viewport.scale === 1) document.body.style.setProperty('--room-height', viewport.height + 'px');
+      };
+      fitViewport();
+      viewport.addEventListener('resize', fitViewport);
+    }
+  }
   $('welcome-title').replaceChildren('嗨，我是 Maria。', document.createElement('br'), '今天还好吗？');
   $('welcome-copy').textContent = '想到什么，咱们就聊什么。';
   elements.input.placeholder = '和 Maria 说点什么…';
