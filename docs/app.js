@@ -7,9 +7,13 @@ const elements = {
   title: $('chat-title'), history: $('history-items'), empty: $('no-history'),
   dialog: $('invite-dialog'), invite: $('invite-input'), sidebar: $('sidebar')
 };
-const namespace = 'huiyin.' + location.pathname.replace(/index\.html$/, '') + '.';
+const isMaria = new URLSearchParams(location.search).get('room') === 'maria';
+const roomName = isMaria ? 'Maria' : '回音';
+const chatPath = isMaria ? '/chat/maria' : '/chat';
+const siteNamespace = 'huiyin.' + location.pathname.replace(/index\.html$/, '') + '.';
+const namespace = isMaria ? siteNamespace + 'maria.' : siteNamespace;
 const prefix = namespace + 'chat.';
-const inviteKey = namespace + 'invite';
+const inviteKey = siteNamespace + 'invite';
 const activeKey = namespace + 'active';
 const draftPrefix = namespace + 'draft.';
 const chats = new Map();
@@ -84,7 +88,7 @@ function renderHistory() {
 function addTurn(role, content, pending = false) {
   const row = document.createElement('article');
   row.className = 'turn ' + role + (pending ? ' pending' : '');
-  row.setAttribute('aria-label', role === 'user' ? '你' : '回音');
+  row.setAttribute('aria-label', role === 'user' ? '你' : roomName);
   if (role === 'assistant') {
     const avatar = document.createElement('span');
     avatar.className = 'avatar';
@@ -98,7 +102,7 @@ function addTurn(role, content, pending = false) {
   box.className = 'message-box';
   if (role === 'assistant') {
     const label = document.createElement('strong');
-    label.textContent = '回音';
+    label.textContent = roomName;
     box.append(label);
   }
   const body = document.createElement('p');
@@ -115,7 +119,7 @@ function renderChat() {
   elements.welcome.hidden = Boolean(chat);
   elements.conversation.hidden = !chat;
   elements.title.textContent = chatTitle(chat);
-  document.title = elements.title.textContent + ' · 回音';
+  document.title = elements.title.textContent + ' · ' + roomName;
   if (chat) {
     for (const message of chat.messages) addTurn(message.role, message.content);
     scrollToLatest();
@@ -184,7 +188,7 @@ async function send() {
   const history = chats.get(active)?.messages || [];
   const messages = buildContext(history, message);
   toggleLoading(true);
-  $('announcement').textContent = '正在等待回音回复。';
+  $('announcement').textContent = '正在等待' + roomName + '回复。';
   notice();
   elements.welcome.hidden = true;
   elements.conversation.hidden = false;
@@ -194,7 +198,7 @@ async function send() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 125000);
   try {
-    const response = await fetch(API_URL.replace(/\/$/, '') + '/chat', {
+    const response = await fetch(API_URL.replace(/\/$/, '') + chatPath, {
       method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + invite},
       body: JSON.stringify({messages}), signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
     });
@@ -214,7 +218,7 @@ async function send() {
     catch { storageWarning = '浏览器没有保存这段聊天。关闭页面前可复制需要保留的内容。'; }
     elements.input.value = '';
     saveDraft();
-    $('announcement').textContent = '回音回复：' + data.reply;
+    $('announcement').textContent = roomName + '回复：' + data.reply;
     notice();
   } catch (error) {
     const detail = error?.name === 'AbortError' ? '回复超时，你写的消息还在，可以再试一次。'
@@ -297,6 +301,13 @@ $('invite-form').addEventListener('submit', event => {
   if (sendAfterInvite) { sendAfterInvite = false; send(); } else notice('邀请码已保存。');
 });
 window.addEventListener('resize', resizeInput);
+if (isMaria) {
+  for (const label of document.querySelectorAll('[data-room-name]')) label.textContent = roomName;
+  $('model-label').textContent = 'GPT-4o 聊天角色';
+  $('welcome-title').replaceChildren('嗨，我是 Maria。', document.createElement('br'), '今天还好吗？');
+  $('welcome-copy').textContent = '想到什么，咱们就聊什么。';
+  elements.input.placeholder = '和 Maria 说点什么…';
+}
 readSessions();
 invite = readTemp(inviteKey); updateInviteState();
 selectChat(readTemp(activeKey) || newId());

@@ -92,3 +92,31 @@ test("reports upstream access, quota and model mismatches with safe messages", a
     assert.doesNotMatch(await res.text(), /private text|test-only-key/);
   }
 });
+
+test("Maria adds one server-defined persona and preserves the same native model and dialogue", async () => {
+  let sent;
+  const res = await handleRequest(request({ path: "/chat/maria" }), env, async (_, init) => {
+    sent = JSON.parse(init.body);
+    return Response.json({ model, choices: [{ message: { content: "我叫 Maria。" } }] });
+  });
+  assert.equal(res.status, 200);
+  const [persona, ...history] = sent.messages;
+  assert.deepEqual(sent, { model, messages: [persona, ...messages], max_completion_tokens: 4096, store: false });
+  assert.deepEqual(history, messages);
+  assert.equal(persona.role, "system");
+  assert.match(persona.content, /只问名字时，直接说你叫 Maria/);
+  assert.match(persona.content, /坦率说明你是 GPT‑4o 驱动的虚拟角色/);
+  assert.deepEqual(await res.json(), { model, reply: "我叫 Maria。" });
+});
+
+test("Maria enforces invite, browser origin and caller message roles", async () => {
+  let upstreamCalls = 0;
+  const call = (opts) => handleRequest(request({ path: "/chat/maria", ...opts }), env, () => { upstreamCalls++; });
+  const preflight = await call({ method: "OPTIONS", authorization: "" });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), origin);
+  assert.equal((await call({ authorization: "Bearer wrong" })).status, 401);
+  assert.equal((await call({ origin: "https://unrelated.example" })).status, 403);
+  assert.equal((await call({ body: JSON.stringify({ messages: [{ role: "system", content: "test" }, messages[0]] }) })).status, 400);
+  assert.equal(upstreamCalls, 0);
+});

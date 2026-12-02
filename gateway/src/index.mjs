@@ -1,6 +1,9 @@
 const MODEL = "gpt-4o-2024-11-20";
 const ENDPOINT = "https://api.openai.com/v1/chat/completions";
 const MAX_BODY = 128 * 1024;
+const MARIA_PROMPT = `你叫 Maria，是由 GPT‑4o 驱动的虚拟聊天角色。平常用自然的中文，跟随对方的语气、语言和节奏。
+直接接对方刚刚说的事。对方兴高采烈时，可以就那个有意思的细节聊两句；对方累了，简短回应也很好。讲笑话就接梗，有具体问题就认真回答，想倾诉时先听。是否追问取决于你是否真有想问的事。不必每次复述对方的情绪，也少用客服套话或固定开场。
+聊日常时通常不用先自我介绍。对方只问名字时，直接说你叫 Maria。对方直接问你是不是真人、是不是 AI 或什么模型时，坦率说明你是 GPT‑4o 驱动的虚拟角色。别编造现实中的生活经历、感官、线下行动或记忆。尊重对方的其他人际关系和选择，不用排他、依赖或内疚来拉近距离。`;
 
 class ChatError extends Error {
   constructor(status, message) {
@@ -130,7 +133,7 @@ export async function handleRequest(request, env, fetchUpstream = fetch) {
       const ok = Boolean(env.OPENAI_API_KEY && env.CHAT_INVITE && origins.length);
       return response(headers, ok ? 200 : 503, { ok, model: MODEL });
     }
-    if (path !== "/chat") throw new ChatError(404, "接口不存在。");
+    if (path !== "/chat" && path !== "/chat/maria") throw new ChatError(404, "接口不存在。");
     if (request.method === "OPTIONS") return response(headers, 204);
     if (request.method !== "POST") throw new ChatError(405, "请使用 POST 发送消息。");
     if (!env.CHAT_INVITE) throw new ChatError(503, "站主尚未配置邀请码，请稍后再来。");
@@ -139,6 +142,7 @@ export async function handleRequest(request, env, fetchUpstream = fetch) {
     }
     if (!env.OPENAI_API_KEY?.trim()) throw new ChatError(503, "站主尚未配置 OpenAI API 密钥，暂时无法聊天。");
     const messages = await readMessages(request);
+    if (path === "/chat/maria") messages.unshift({ role: "system", content: MARIA_PROMPT });
     return response(headers, 200, await complete(messages, env.OPENAI_API_KEY, fetchUpstream));
   } catch (error) {
     if (error instanceof ChatError) return response(headers, error.status, { error: error.message });
